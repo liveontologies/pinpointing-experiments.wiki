@@ -44,8 +44,8 @@ $ java -cp target/pinpointing-experiments-${version}-jar-with-dependencies.jar \
 > org.liveontologies.pinpointing.ExtractSubsumptions ${options} ${ontology} ${output}
 ```
 The important command-line arguments are:
- * __`-h`__: prints all the arguments and exits
- * __`${ontology}`__: the ontology that entails the collected subsumptions
+ * __`-h`__: prints the help message and exit
+ * __`${ontology}`__: the ontology in functional style OWL that entails the collected subsumptions
  * __`${output}`__: name of the query file that is generated
 
 ### Example
@@ -90,7 +90,7 @@ $ java -jar target/pinpointing-experiments-${version}-jar-with-dependencies.jar 
 > ${options} ${record} ${queries} ${experiment} -- ${experiment_arguments}
 ```
 The important options and arguments are:
- * __`-h`__: prints all the arguments and exits
+ * __`-h`__: prints the help message and exit
  * __`-t T`__: local timeout per query in milliseconds
  * __`-g G`__: global timeout for the whole experiment in milliseconds
  * __`${record}`__: the file into which the experiment results will be written
@@ -135,11 +135,9 @@ The ontology is classified before the experiments are run.
 Tracing of each query is done during the experiment run on that query.
 
 #### `Sat*`
-Uses proofs encoded in SAT as done by [EL+SAT](http://disi.unitn.it/~rseba/elsat/).
-Proofs provided by ELK can be encoded by `org.liveontologies.pinpointing.DirectSatEncodingUsingElkCsvQuery`.
-__TODO:__ how to encode proofs provided by EL+SAT?
+Uses proofs encoded in SAT as described [here](Home#creating-sat-encoding).
 Experiment arguments contain:
- * __`${input_dir}`__: directory with the encoding as produced by `org.liveontologies.pinpointing.DirectSatEncodingUsingElkCsvQuery`
+ * __`${input_dir}`__: directory with the encoding
 
 The SAT encoding must be generated using the same query file as specified by the argument `${queries}` was generated.
 The experiment does not need to perform any ontology classification nor tracing,
@@ -223,6 +221,41 @@ query,didTimeOut,time,nJust,usedMemory,firstQuartileJustSize,just1Time,just2Time
 
 __TODO__
 
+
+
+# Creating SAT Encoding
+
+A "direct" SAT encoding is used by a number of axiom-pinpointing tools.
+[EL+SAT](http://disi.unitn.it/~rseba/elsat/) describes a format of this encoding,
+that is, up to small differences, used by all these tools.
+This project contains a program that produces such encoding in a format usable by most of these tools.
+It essentially encodes internal proofs of [ELK](https://github.com/liveontologies/elk-reasoner) into CNF.
+Invocation:
+```
+$ java -cp target/pinpointing-experiments-${version}-jar-with-dependencies.jar \
+> org.liveontologies.pinpointing.DirectSatEncodingUsingElkCsvQuery ${options} ${ontology} ${queries} ${output_dir}
+```
+The important command-line arguments are:
+ * __`-h`__: prints the help message and exit
+ * __`${ontology}`__: ontology file in functional style OWL
+ * __`${queries}`__: the query file generated from the ontology
+ * __`${output_dir}`__: name of the directory that will contain the encoding after success
+After success, the specified output directory will contain one subdirectory for each query,
+each of which will contain the "direct" SAT encoding for that query.
+For more information see documentation of `org.liveontologies.pinpointing.DirectSatEncodingUsingElkCsvQuery`.
+
+(The encoding is called _direct_, because inferences are encoded as implications from the premises to the conclusion.)
+
+### Example
+
+After producing `ExistCycle.queries` by the first example,
+queries from this file can be encoded in SAT by:
+```
+$ java -cp target/pinpointing-experiments-${version}-jar-with-dependencies.jar \
+> org.liveontologies.pinpointing.DirectSatEncodingUsingElkCsvQuery src/test/resources/test_input/simple/ExistCycle.owl ExistCycle.queries ExistCycle.elk_sat
+```
+
+__TODO:__ how to encode proofs provided by EL+SAT?
 
 
 
